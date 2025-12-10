@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ANSAI – Automated News Summarizer AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f0e8;
+      color: #27322b;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1200px;
+      width: 100%;
+      padding: 24px 16px 40px;
+    }
+    .shell {
+      background: #fbf6ed;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      border: 1px solid #e0d2bd;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: #020617;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #6b6b5c;
+    }
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .auth-inputs {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #d2c4ae;
+      background: #fffdf8;
+      color: #27322b;
+      font-size: 13px;
+      resize: vertical;
+    }
+    textarea {
+      min-height: 140px;
+      max-height: 260px;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #7cbf8e;
+      box-shadow: 0 0 0 1px #7cbf8e40;
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px;
+      font-size: 13px;
+      color: #3a3a30;
+    }
+    .hint {
+      font-size: 11px;
+      color: #7f7f6a;
+      margin-top: 3px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #7cbf8e, #4aa66b);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(77, 152, 103, 0.35);
+    }
+    .btn.secondary {
+      background: #f5f0e8;
+      color: #355443;
+      border: 1px solid #d4c6b1;
+      box-shadow: none;
+    }
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn span.loader {
+      border: 2px solid rgba(255,255,255,0.5);
+      border-top: 2px solid white;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .card {
+      background: #fffdf8;
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      border: 1px solid #e3d6c1;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card small {
+      font-size: 11px;
+      color: #8a806e;
+    }
+    .error {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fde2e2;
+      border: 1px solid #f5a4a4;
+      color: #7c1f1f;
+      font-size: 12px;
+      display: none;
+    }
+    .success {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #2f6f4b;
+    }
+    .output {
+      margin-top: 10px;
+    }
+    .tag {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #f1e8d7;
+      color: #5b4f3c;
+      border: 1px solid #e0d2bd;
+      margin-bottom: 6px;
+      margin-right: 4px;
+    }
+    .summary-box {
+      margin-top: 5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fffdf8;
+      border: 1px solid #e3d6c1;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #7d7563;
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #d7cab5;
+      background: #faf3e4;
+      cursor: pointer;
+    }
+    .pill:hover {
+      background: #f0e3cf;
+    }
+    .history-list,
+    .bookmark-list {
+      margin-top: 8px;
+      max-height: 200px;
+      overflow: auto;
+      font-size: 12px;
+    }
+    .history-item,
+    .bookmark-item {
+      padding: 6px 6px 7px;
+      border-radius: 10px;
+      border: 1px solid #e3d6c1;
+      background: #fffdf8;
+      margin-bottom: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .history-item:hover,
+    .bookmark-item:hover {
+      background: #f5ebdd;
+    }
+    .history-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-weight: 500;
+    }
+    .history-meta {
+      font-size: 11px;
+      color: #8b816f;
+    }
+    .auth-username {
+      font-weight: 600;
+      color: #285943;
+    }
+    .admin-card {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e3d6c1;
+      font-size: 12px;
+    }
+    .admin-metric {
+      display: inline-block;
+      margin-right: 10px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .auth-panel {
+        align-items: flex-start;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+      <div class="topbar">
+        <div>
+          <div class="title-block">
+            <div class="logo">
+              <img src="logo.png" alt="ANSAI logo" />
+            </div>
+            <div>
+              <h1>ANSAI – Automated News Summarizer AI</h1>
+              <p class="subtitle">
+                Paste a <strong>news URL</strong> or full <strong>article text</strong>, choose a category, and ANSAI will generate a clean summary.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-panel" id="authPanel">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT: summarizer -->
+        <div class="card">
+          <h3>Summarize news <small>(URL or raw article)</small></h3>
+          <small>Summaries are saved to your history when you’re logged in.</small>
+
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="general">General</option>
+            <option value="politics">Politics</option>
+            <option value="business">Business</option>
+            <option value="technology">Technology</option>
+            <option value="sports">Sports</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="health">Health</option>
+            <option value="science">Science</option>
+          </select>
+
+          <label for="url">Article URL (optional)</label>
+          <input id="url" type="text" placeholder="https://example.com/news-article" />
+
+          <div class="hint">If you fill both URL and text, the URL will be used.</div>
+
+          <label for="text">Or paste article text</label>
+          <textarea id="text" placeholder="Paste the full news article text here..."></textarea>
+
+          <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button class="btn" id="summarizeBtn">
+              <span id="btnIcon">⚡</span>
+              <span id="btnText">Summarize</span>
+            </button>
+            <button class="btn secondary small" id="clearBtn">Clear</button>
+            <span class="hint">Tip: Log in to keep your history, bookmarks & PDFs.</span>
+          </div>
+
+          <div id="errorBox" class="error"></div>
+
+          <div class="output" id="output" style="display: none;">
+            <div>
+              <span class="tag" id="sourceTag"></span>
+              <span class="tag" id="categoryTag"></span>
+            </div>
+            <div class="summary-box" id="summaryBox"></div>
+            <div class="meta" id="metaInfo"></div>
+            <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <button class="btn small" id="bookmarkBtn" style="display: none;">★ Bookmark</button>
+              <button class="btn secondary small" id="pdfBtn" style="display: none;">⬇ Export PDF</button>
+              <span id="bookmarkMsg" class="success"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: history, bookmarks, admin -->
+        <div class="card">
+          <h3>History & bookmarks</h3>
+          <small id="historyHint">Log in to view your past summaries and bookmarks.</small>
+
+          <div class="pill-list" style="margin-top: 6px;">
+            <div class="pill" data-filter="all">All</div>
+            <div class="pill" data-filter="history">History</div>
+            <div class="pill" data-filter="bookmarks">Bookmarks</div>
+          </div>
+
+          <div class="history-list" id="historyList"></div>
+          <div class="bookmark-list" id="bookmarkList" style="display: none;"></div>
+
+          <div class="admin-card" id="adminCard" style="display:none;">
+            <strong>Admin dashboard</strong>
+            <div class="hint">You are logged in as admin. Basic stats below.</div>
+            <div id="adminStats"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    const urlInput = document.getElementById("url");
+    const textInput = document.getElementById("text");
+    const categorySelect = document.getElementById("category");
+    const summarizeBtn = document.getElementById("summarizeBtn");
+    const btnIcon = document.getElementById("btnIcon");
+    const btnText = document.getElementById("btnText");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const errorBox = document.getElementById("errorBox");
+    const output = document.getElementById("output");
+    const summaryBox = document.getElementById("summaryBox");
+    const sourceTag = document.getElementById("sourceTag");
+    const categoryTag = document.getElementById("categoryTag");
+    const metaInfo = document.getElementById("metaInfo");
+    const bookmarkBtn = document.getElementById("bookmarkBtn");
+    const bookmarkMsg = document.getElementById("bookmarkMsg");
+    const pdfBtn = document.getElementById("pdfBtn");
+
+    const authPanel = document.getElementById("authPanel");
+    const historyList = document.getElementById("historyList");
+    const bookmarkList = document.getElementById("bookmarkList");
+    const historyHint = document.getElementById("historyHint");
+    const adminCard = document.getElementById("adminCard");
+    const adminStatsDiv = document.getElementById("adminStats");
+
+    let lastSummaryId = null;
+    let historyData = [];
+    let bookmarksData = [];
+    let currentUser = null;
+
+    function getToken() {
+      return localStorage.getItem("ansai_token") || null;
+    }
+    function setToken(token) {
+      if (token) localStorage.setItem("ansai_token", token);
+      else localStorage.removeItem("ansai_token");
+    }
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        summarizeBtn.disabled = true;
+        btnIcon.innerHTML = '<span class="loader"></span>';
+        btnText.textContent = "Summarizing...";
+      } else {
+        summarizeBtn.disabled = false;
+        btnIcon.textContent = "⚡";
+        btnText.textContent = "Summarize";
+      }
+    }
+
+    function renderAuthPanel() {
+      const token = getToken();
+      if (!token) {
+        currentUser = null;
+        adminCard.style.display = "none";
+        authPanel.innerHTML = `
+          <div class="auth-inputs">
+            <input id="authUsername" type="text" placeholder="Username" />
+            <input id="authPassword" type="password" placeholder="Password" />
+            <button class="btn small" id="loginBtn">Log in</button>
+            <button class="btn secondary small" id="registerBtn">Sign up</button>
+          </div>
+        `;
+        document.getElementById("loginBtn").onclick = handleLogin;
+        document.getElementById("registerBtn").onclick = handleRegister;
+        historyHint.textContent = "Log in to view your past summaries and bookmarks.";
+      } else {
+        fetch(API_BASE + "/me", {
+          headers: { "Authorization": "Bearer " + token }
+        })
+          .then(res => res.ok ? res.json() : Promise.reject())
+          .then(user => {
+            currentUser = user;
+            authPanel.innerHTML = `
+              <div>Signed in as <span class="auth-username">${user.username}</span></div>
+              <button class="btn secondary small" id="logoutBtn">Log out</button>
+            `;
+            document.getElementById("logoutBtn").onclick = () => {
+              setToken(null);
+              historyData = [];
+              bookmarksData = [];
+              renderHistory();
+              renderBookmarks();
+              renderAuthPanel();
+            };
+            historyHint.textContent = "Click a summary to load it back into the viewer.";
+            refreshHistoryAndBookmarks();
+            if (user.username.toLowerCase() === "admin") {
+              loadAdminStats();
+            } else {
+              adminCard.style.display = "none";
+            }
+          })
+          .catch(() => {
+            setToken(null);
+            renderAuthPanel();
+          });
+      }
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById("authUsername").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      if (!username || !password) {
+        alert("Enter username & password.");
+        return;
+      }
+      try {
+        const res = await fetch(API_BASE + "/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Registration failed.");
+        alert("Registered! Now log in.");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById("authUsername").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      if (!username || !password) {
+        alert("Enter username & password.");
+        return;
+      }
+      const formData = new URLSearchParams();
+      formData.append("username", username);
+      formData.append("password", password);
+      formData.append("grant_type", "password");
+
+      try {
+        const res = await fetch(API_BASE + "/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formData.toString()
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Login failed.");
+        setToken(data.access_token);
+        renderAuthPanel();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderHistory() {
+      if (!getToken()) {
+        historyList.innerHTML = `<div class="hint">Not logged in. Nothing to show yet.</div>`;
+        return;
+      }
+      if (!historyData.length) {
+        historyList.innerHTML = `<div class="hint">No summaries yet. Summarize something!</div>`;
+        return;
+      }
+      historyList.innerHTML = "";
+      historyData.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "history-item";
+        el.innerHTML = `
+          <div class="history-title">
+            <span>${(item.category || "general").toUpperCase()}</span>
+            <span>${new Date(item.created_at).toLocaleString()}</span>
+          </div>
+          <div class="history-meta">
+            ${item.url ? "URL" : "Text"} • #${item.id}
+          </div>
+        `;
+        el.onclick = () => loadSummaryFromHistory(item);
+        historyList.appendChild(el);
+      });
+    }
+
+    function renderBookmarks() {
+      if (!getToken()) {
+        bookmarkList.innerHTML = `<div class="hint">Log in to see bookmarks.</div>`;
+        return;
+      }
+      if (!bookmarksData.length) {
+        bookmarkList.innerHTML = `<div class="hint">No bookmarks yet. Bookmark a summary!</div>`;
+        return;
+      }
+      bookmarkList.innerHTML = "";
+      bookmarksData.forEach(bm => {
+        const item = bm.summary;
+        const el = document.createElement("div");
+        el.className = "bookmark-item";
+        el.innerHTML = `
+          <div class="history-title">
+            <span>${(item.category || "general").toUpperCase()}</span>
+            <span>${new Date(item.created_at).toLocaleString()}</span>
+          </div>
+          <div class="history-meta">
+            ${item.url ? "URL" : "Text"} • #${item.id}
+          </div>
+        `;
+        el.onclick = () => loadSummaryFromHistory(item);
+        bookmarkList.appendChild(el);
+      });
+    }
+
+    function loadSummaryFromHistory(item) {
+      lastSummaryId = item.id;
+      summaryBox.textContent = item.summary_text;
+      sourceTag.textContent = item.url ? "Source: URL" : "Source: Raw Text";
+      categoryTag.textContent = "Category: " + (item.category || "general");
+      metaInfo.textContent = `Summary ID: ${item.id} • Created: ${new Date(item.created_at).toLocaleString()}`;
+      output.style.display = "block";
+      bookmarkMsg.textContent = "";
+      const token = getToken();
+      bookmarkBtn.style.display = token ? "inline-flex" : "none";
+      pdfBtn.style.display = token ? "inline-flex" : "none";
+    }
+
+    async function refreshHistoryAndBookmarks() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const [hRes, bRes] = await Promise.all([
+          fetch(API_BASE + "/summaries", {
+            headers: { "Authorization": "Bearer " + token }
+          }),
+          fetch(API_BASE + "/bookmarks", {
+            headers: { "Authorization": "Bearer " + token }
+          }),
+        ]);
+        historyData = hRes.ok ? await hRes.json() : [];
+        bookmarksData = bRes.ok ? await bRes.json() : [];
+      } catch (e) {
+        historyData = [];
+        bookmarksData = [];
+      }
+      renderHistory();
+      renderBookmarks();
+    }
+
+    async function loadAdminStats() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await fetch(API_BASE + "/admin/stats", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) {
+          adminCard.style.display = "none";
+          return;
+        }
+        const data = await res.json();
+        adminCard.style.display = "block";
+        adminStatsDiv.innerHTML = `
+          <div style="margin-top:4px;">
+            <span class="admin-metric"><strong>Users:</strong> ${data.total_users}</span>
+            <span class="admin-metric"><strong>Summaries:</strong> ${data.total_summaries}</span>
+            <span class="admin-metric"><strong>Bookmarks:</strong> ${data.total_bookmarks}</span>
+          </div>
+        `;
+      } catch {
+        adminCard.style.display = "none";
+      }
+    }
+
+    summarizeBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      const text = textInput.value.trim();
+      const category = categorySelect.value;
+
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+      output.style.display = "none";
+      bookmarkMsg.textContent = "";
+      lastSummaryId = null;
+
+      if (!url && !text) {
+        errorBox.textContent = "Please enter either a URL or some article text.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const token = getToken();
+        const res = await fetch(API_BASE + "/summarize", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { "Authorization": "Bearer " + token } : {})
+          },
+          body: JSON.stringify({
+            url: url || null,
+            text: text || null,
+            category: category || "general",
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Unknown error from server");
+        }
+
+        lastSummaryId = data.id;
+        summaryBox.textContent = data.summary;
+        sourceTag.textContent = data.source_type === "url" ? "Source: URL" : "Source: Raw Text";
+        categoryTag.textContent = "Category: " + (data.category || "general");
+        metaInfo.textContent =
+          `Original: ${data.original_length} chars • Summary: ${data.summary_length} chars • ID: ${data.id || "N/A"}`;
+
+        output.style.display = "block";
+        const tokenNow = getToken();
+        bookmarkBtn.style.display = tokenNow ? "inline-flex" : "none";
+        pdfBtn.style.display = tokenNow ? "inline-flex" : "none";
+        bookmarkMsg.textContent = "";
+
+        if (tokenNow) {
+          refreshHistoryAndBookmarks();
+          if (currentUser && currentUser.username.toLowerCase() === "admin") {
+            loadAdminStats();
+          }
+        }
+      } catch (err) {
+        errorBox.textContent = err.message || "Something went wrong.";
+        errorBox.style.display = "block";
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      urlInput.value = "";
+      textInput.value = "";
+      output.style.display = "none";
+      errorBox.style.display = "none";
+      bookmarkMsg.textContent = "";
+      lastSummaryId = null;
+    });
+
+    bookmarkBtn.addEventListener("click", async () => {
+      const token = getToken();
+      if (!token) {
+        bookmarkMsg.textContent = "Please log in to use bookmarks.";
+        return;
+      }
+      if (!lastSummaryId) {
+        bookmarkMsg.textContent = "No summary to bookmark.";
+        return;
+      }
+      bookmarkBtn.disabled = true;
+      bookmarkMsg.textContent = "";
+      try {
+        const res = await fetch(API_BASE + `/bookmarks/${lastSummaryId}`, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token
+          },
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Bookmark failed.");
+        bookmarkMsg.textContent = "Bookmarked ✔";
+        refreshHistoryAndBookmarks();
+      } catch (err) {
+        bookmarkMsg.textContent = err.message;
+      } finally {
+        bookmarkBtn.disabled = false;
+      }
+    });
+
+    pdfBtn.addEventListener("click", () => {
+      const token = getToken();
+      if (!token) {
+        alert("Log in to export PDFs.");
+        return;
+      }
+      if (!lastSummaryId) {
+        alert("No summary selected.");
+        return;
+      }
+      // just open in new tab; token via query is not ideal but fine for demo
+      window.open(`${API_BASE}/summaries/${lastSummaryId}/pdf`, "_blank");
+    });
+
+    document.querySelectorAll(".pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const filter = pill.getAttribute("data-filter");
+        if (filter === "all") {
+          historyList.style.display = "block";
+          bookmarkList.style.display = "block";
+        } else if (filter === "history") {
+          historyList.style.display = "block";
+          bookmarkList.style.display = "none";
+        } else if (filter === "bookmarks") {
+          historyList.style.display = "none";
+          bookmarkList.style.display = "block";
+        }
+      });
+    });
+
+    renderAuthPanel();
+  </script>
+</body>
+</html>
